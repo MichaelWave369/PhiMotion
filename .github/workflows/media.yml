@@ -24,6 +24,8 @@ jobs:
       - run: python -m scripts.r02_browser_fixture
       - run: python -m phimotion photo-video --image runs/r02-browser.png --out runs/r02-cli-six --seconds 6 --rights owned --credit "Synthetic chart"
       - run: python -m phimotion verify-video --out runs/r02-cli-six --image runs/r02-browser.png
+      - run: python -m phimotion benchmark --adapter photo-zoom-ffmpeg-v1 --out runs/photo-bench --seconds 3 --repeats 2 --image runs/r02-browser.png --rights owned --credit "Synthetic chart"
+      - run: python -m phimotion verify-benchmark --out runs/photo-bench --image runs/r02-browser.png
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
