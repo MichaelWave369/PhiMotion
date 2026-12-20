@@ -1,0 +1,7 @@
+# R00 capability and integrity contract
+
+Versioned request fields: schema, adapter, authority, seconds, seed, width, height, fps. Requests are closed-world: exact fields, integers (not bool or floats), bounded 8–128 per axis, 3/6 seconds, 12 fps, uint32 seed, mock-rgb-v1 only. Authority remains none. An adapter advertisement is not approval. No path, model name, prompt, credential, remote URL, or authorization field can be smuggled into the request.
+
+The adapter produces P6 PPM frames, RGB8, row-major. Time samples are index / fps in [0, duration); the first next-segment frame at index N repeats index zero. This is synthetic periodicity, not perceptual seamlessness. The receipt contains exact frame digests, byte counts, order and request SHA. Canonical encoding is this project's ASCII compact sorted JSON + LF, not an open standard or digital signature. Verification independently reconstructs expected bytes. Unauthorized changes and rehashed pixel tampering refuse. Interrupted directories are preserved; only a final receipt marks candidate completion, and verification is still required. No automatic overwrite, retry or deletion. Assumes a trusted local output directory (not a hostile same-user concurrent writer); power-loss durability and hostile symlink race resistance are not yet qualified.
+
+R00 cannot ingest photos, invoke a model, detect hardware, claim real video duration or encode video. Future capability states distinguish unknown, observed, fixture-qualified, live-qualified, refused. No inference is implied by discovery.

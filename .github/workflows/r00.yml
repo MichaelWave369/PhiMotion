@@ -1,0 +1,26 @@
+name: PhiMotion R00
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m phimotion capabilities
+      - run: python -c "from pathlib import Path; Path('runs').mkdir()"
+      - run: python -m phimotion generate --out runs/one --seconds 3 --seed 369
+      - run: python -m phimotion verify --out runs/one
+      - run: python -m phimotion generate --out runs/two --seconds 3 --seed 369
+      - run: python -m phimotion verify --out runs/two
+      - run: python -c "from pathlib import Path; a=Path('runs/one'); b=Path('runs/two'); assert all(p.read_bytes()==(b/p.name).read_bytes() for p in a.iterdir())"
