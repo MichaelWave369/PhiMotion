@@ -4,6 +4,7 @@ import {Playback,FPS} from './engine.mjs';
 import './style.css';
 import {MediaPreview} from './MediaPreview.jsx';
 import {MediaCinema} from './MediaCinema.jsx';
+import {SceneNotebook} from './SceneNotebook.jsx';
 
 function Studio(){
   const playback=useRef(null);
@@ -52,7 +53,7 @@ function Studio(){
   function pause(){playback.current.pause(performance.now());setNotice('Paused. Your queued segments are retained.');sync();}
   const occupied=Number(!!view.current)+view.queued.length;
   return <main>
-    <header><div><span className="eyebrow">PHI369 LABS · OPERATION INFINITE CINEMA</span><h1>ΦMotion <small>Studio</small></h1><p>Generate a rhythm of frames. Keep the next scene ready.</p></div><span className="badge">R05 · CONTINUOUS PLAYBACK · LOCAL ONLY</span></header>
+    <header><div><span className="eyebrow">PHI369 LABS · OPERATION INFINITE CINEMA</span><h1>ΦMotion <small>Studio</small></h1><p>Generate a rhythm of frames. Keep the next scene ready.</p></div><span className="badge">R07 · SCENE CONTINUITY · LOCAL ONLY</span></header>
     <section className="grid">
       <article className="panel screen"><div className="sectionHead"><h2>Preview monitor</h2><span className={'state '+(view.fallbackActive&&view.state==='playing'?'fallback':view.state)}>{view.fallbackActive && view.state==='playing'?'FALLBACK':view.state.toUpperCase()}</span></div>
         <div className="monitor"><canvas ref={canvas} width="64" height="36" aria-label="Synthetic RGB frame preview"/>{!view.current&&<div className="overlay">NO SEGMENT · ADD A LOCAL SYNTHETIC CLIP</div>}</div>
@@ -74,6 +75,7 @@ function Studio(){
       </aside>
     </section>
     <MediaCinema/>
+    <SceneNotebook/>
     <MediaPreview/>
     <footer><b>R05 evidence boundary:</b> Actual browser playback of explicitly chosen local MP4s and synthetic canvas frames. Fallback is a procedural lighting wave, not AI generation. Native decoder readiness can delay transitions; clock skips are not physical display measurements. No model dispatch, persistence, uploads or hardware qualification.</footer>
   </main>;

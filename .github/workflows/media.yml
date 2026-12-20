@@ -66,3 +66,10 @@ jobs:
           chrome="$(command -v google-chrome)"
           PHIMOTION_CHROMIUM="$chrome" node tests/transitions.browser.mjs
         working-directory: studio
+      - name: Verify R07 persistent scene ledger and derived clip lineage
+        run: python -m scripts.r07_scene_fixture --derived
+      - name: Verify R07 portable scene report in Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          PHIMOTION_CHROMIUM="$chrome" node tests/scene.browser.mjs
+        working-directory: studio

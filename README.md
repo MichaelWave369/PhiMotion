@@ -86,5 +86,13 @@ live cinema crossfade and slide-reveal presentation effects.
 See [R06 transition contract](docs/R06_TRANSITIONS.md).
 Procedural CPU interpolation is not learned motion prediction.
 
+## R07 · Scene memory
+Persist an authored beat sequence, exact technical scene receipts and
+first/last decoded RGB anchors. The next prompt preview inherits the
+previous pinned end-frame reference; recording a plan is not dispatch.
+A local backup preserves the exact project and journal. Studio can
+inspect explicit scene-report exports without browser persistence or
+uploads. See [R07 scene memory contract](docs/R07_SCENES.md).
+
 ## Design
 See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](docs/CONTRACT.md). Model download, network inference and execution authority are not exposed at this rung. MIT code license; future model and source-media rights are independent.
