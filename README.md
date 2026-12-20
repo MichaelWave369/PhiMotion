@@ -78,5 +78,13 @@ wave fills gaps while waiting, and a newly queued clip resumes
 automatically. See [R05 playback contract](docs/R05_CONTINUOUS.md).
 No AI video inference or model dispatch.
 
+## R06 · Motion and transitions
+Generate verified 0.5/1-second standalone crossfade or slide-morph
+bridges from two R02 exports, or interpolate a 3/6-second clip from
+12 to 24 FPS without changing its duration. Studio also has opt-in
+live cinema crossfade and slide-reveal presentation effects.
+See [R06 transition contract](docs/R06_TRANSITIONS.md).
+Procedural CPU interpolation is not learned motion prediction.
+
 ## Design
 See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](docs/CONTRACT.md). Model download, network inference and execution authority are not exposed at this rung. MIT code license; future model and source-media rights are independent.

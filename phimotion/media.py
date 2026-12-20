@@ -159,6 +159,9 @@ def decode_photo(ff, raw, info):
     return data
 
 def inspect_video(probe, path, seconds):
+    return inspect_timed_video(probe,path,seconds*FPS,FPS,seconds)
+
+def inspect_timed_video(probe, path, count, fps, seconds):
     # Fixed local mov demuxer; generated clips have one H264 stream and no audio.
     data=call(probe,["-v","error","-protocol_whitelist","file","-f","mov","-count_frames","-show_frames","-show_streams",
                     "-show_format","-show_entries",
@@ -167,21 +170,21 @@ def inspect_video(probe, path, seconds):
     report=json.loads(data,object_pairs_hook=unique_pairs)
     streams=report.get("streams",[])
     frames=report.get("frames",[])
-    if len(streams)!=1 or len(frames)!=seconds*FPS:
+    if len(streams)!=1 or len(frames)!=count:
         raise ValueError("unexpected stream or frame count")
     s=streams[0]
     if (s.get("codec_type"),s.get("codec_name"),s.get("width"),s.get("height"),s.get("pix_fmt"))!=("video","h264",WIDTH,HEIGHT,"yuv420p"):
         raise ValueError("unexpected media codec or dimensions")
-    if int(s["nb_read_frames"])!=seconds*FPS or Fraction(s["avg_frame_rate"])!=FPS or Fraction(s["r_frame_rate"])!=FPS:
+    if int(s["nb_read_frames"])!=count or Fraction(s["avg_frame_rate"])!=fps or Fraction(s["r_frame_rate"])!=fps:
         raise ValueError("frame rate or decoded count mismatch")
     tb=Fraction(s["time_base"])
-    if int(s["duration_ts"])*tb!=seconds or Decimal(report["format"]["duration"])!=Decimal(seconds):
+    if int(s["duration_ts"])*tb!=seconds or Decimal(report["format"]["duration"])!=Decimal(str(seconds)):
         raise ValueError("stream or container duration mismatch")
     for index,frame in enumerate(frames):
-        if frame.get("media_type")!="video" or int(frame["best_effort_timestamp"])*tb!=Fraction(index,FPS):
+        if frame.get("media_type")!="video" or int(frame["best_effort_timestamp"])*tb!=Fraction(index,fps):
             raise ValueError("noncanonical frame timestamp")
     return {"codec":"h264","pixel_format":"yuv420p","width":WIDTH,"height":HEIGHT,
-            "frames":len(frames),"fps":FPS,"seconds":seconds,"pts":"exact-i-over-fps","audio":False}
+            "frames":len(frames),"fps":fps,"seconds":seconds,"pts":"exact-i-over-fps","audio":False}
 
 def validate_provenance(seconds,rights,credit):
     if type(seconds) is not int or seconds not in (3,6):

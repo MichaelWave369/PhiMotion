@@ -12,3 +12,4 @@
 .cinema-monitor .cinema-hidden{opacity:0;pointer-events:none}
 .media-cinema input[type=file]{max-width:100%;min-width:0}
 .cinema-list{font-size:13px;color:#c0cce6;overflow-wrap:anywhere;padding-left:20px}
+.transition-options{display:flex;gap:12px;flex-wrap:wrap}.transition-options .field{flex:1 1 160px;min-width:0}.transition-options select{max-width:100%;min-width:0}.cinema-monitor canvas{transform-origin:center}

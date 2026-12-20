@@ -49,3 +49,20 @@ jobs:
           chrome="$(command -v google-chrome)"
           PHIMOTION_CHROMIUM="$chrome" node tests/cinema.browser.mjs
         working-directory: studio
+      - name: Encode and verify R06 crossfade bridge
+        run: |
+          python -m phimotion bridge-video --from-clip runs/r02-browser --to-clip runs/r02-cli-six --out runs/r06-bridge --style crossfade --frames 6
+          python -m phimotion verify-motion --out runs/r06-bridge --source runs/r02-browser --source runs/r02-cli-six
+      - name: Encode and verify R06 24 fps interpolated clip
+        run: |
+          python -m phimotion interpolate-video --clip runs/r02-browser --out runs/r06-interp
+          python -m phimotion verify-motion --out runs/r06-interp --source runs/r02-browser
+      - name: Encode and verify R06 six-second interpolation
+        run: |
+          python -m phimotion interpolate-video --clip runs/r02-cli-six --out runs/r06-interp-six
+          python -m phimotion verify-motion --out runs/r06-interp-six --source runs/r02-cli-six
+      - name: Verify R06 transition playback and pause in Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          PHIMOTION_CHROMIUM="$chrome" node tests/transitions.browser.mjs
+        working-directory: studio

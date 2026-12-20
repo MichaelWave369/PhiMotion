@@ -7,6 +7,7 @@ from .media import media_capabilities, photo_video, verify_video
 from .adapters import discover, prepare_model, benchmark, verify_benchmark
 from .comfy_inventory import comfy_inventory
 from . import guardian
+from .transitions import generate_motion, verify_motion
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="PhiMotion local research CLI")
@@ -77,6 +78,18 @@ def main(argv=None):
         action.add_argument("--job",required=True)
         if name!="guardian-status":
             action.add_argument("--approve-sha",required=True)
+    bridge=commands.add_parser("bridge-video")
+    bridge.add_argument("--from-clip",type=Path,required=True)
+    bridge.add_argument("--to-clip",type=Path,required=True)
+    bridge.add_argument("--out",type=Path,required=True)
+    bridge.add_argument("--style",choices=("crossfade","slide-morph"),default="crossfade")
+    bridge.add_argument("--frames",type=int,choices=(6,12),default=12)
+    interp=commands.add_parser("interpolate-video")
+    interp.add_argument("--clip",type=Path,required=True)
+    interp.add_argument("--out",type=Path,required=True)
+    motion_check=commands.add_parser("verify-motion")
+    motion_check.add_argument("--out",type=Path,required=True)
+    motion_check.add_argument("--source",type=Path,action="append",required=True)
     a=p.parse_args(argv)
     try:
         if a.command=="capabilities":
@@ -111,6 +124,12 @@ def main(argv=None):
             result=guardian.request_cancel(a.root,a.job,a.approve_sha)
         elif a.command=="guardian-status":
             result=guardian.status(a.root,a.job,check_output=True)
+        elif a.command=="bridge-video":
+            result=generate_motion([a.from_clip,a.to_clip],a.out,a.style,a.frames)
+        elif a.command=="interpolate-video":
+            result=generate_motion([a.clip],a.out,"linear-2x")
+        elif a.command=="verify-motion":
+            result=verify_motion(a.out,a.source)
         else:
             result=benchmark(a.out,a.adapter,a.seconds,a.seed,a.repeats,a.image,a.rights,a.credit)
         print(canonical(result).decode("ascii"),end="")
