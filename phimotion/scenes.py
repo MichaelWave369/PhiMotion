@@ -284,13 +284,22 @@ def status(root):
     return summary(replay(root))
 
 
+def require_external_output(root,path):
+    # Compare identities of existing directories, not a resolved destination
+    # against an unresolved root. Windows TEMP may use a short-name alias.
+    # local_root rejects linked/reparse ancestors before the identity checks.
+    parent=local_root(path.parent)
+    if any(directory.samefile(root) for directory in (parent,*parent.parents)):
+        raise ValueError("output must be outside the source ledger")
+    if path.exists() and path.samefile(root):
+        raise ValueError("output must be outside the source ledger")
+
+
 def report(root,out,include_preview=False):
     s=replay(root)
     path=Path(out).absolute()
-    local_root(path.parent)
+    require_external_output(s["root"],path)
     if path.exists() or path.is_symlink():raise FileExistsError("report already exists")
-    if path.resolve().is_relative_to(s["root"]):
-        raise ValueError("report must be outside the source ledger")
     preview=None
     if include_preview and s["scenes"]:
         h=s["scenes"][-1]["payload"]["anchors"]["last"]["sha256"]
@@ -311,9 +320,8 @@ def report(root,out,include_preview=False):
 
 def backup(root,out):
     out=Path(out).absolute()
-    local_root(out.parent)
     with writer(root) as s:
-        if out.resolve().is_relative_to(s["root"]):raise ValueError("backup cannot be inside source ledger")
+        require_external_output(s["root"],out)
         out.mkdir(exist_ok=False);(out/"events").mkdir();(out/"anchors").mkdir()
         for folder,limit in (("events",65536),("anchors",STRIDE)):
             for src in (s["root"]/folder).iterdir():

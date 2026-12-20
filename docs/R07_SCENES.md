@@ -194,3 +194,7 @@ updated writer/next-preview logic were subsequently exercised in all
 11 focused journal tests and the final actual two-clip cold replay.
 73 distinct Python tests and 28 JavaScript tests have passed locally.
 Hosted CI reruns the complete final tree.
+
+### Windows containment correction
+
+The initial R07 Windows CI failed the inside-ledger report refusal; its paired Linux job was cancelled. Output validation now checks the filesystem identity of each existing destination-parent directory against the ledger root, including short-name aliases, after plain local ancestor checks. The original refusal is retained; nested outputs and same-name-prefix siblings have dedicated coverage. A Windows 8.3 alias fixture is conditional on volume support. This is local path validation, not protected filesystem custody against concurrent adversarial replacement. The R00 matrix now runs both jobs independently even if one fails.

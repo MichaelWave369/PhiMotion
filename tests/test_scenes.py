@@ -137,6 +137,50 @@ class SceneLedgerTests(unittest.TestCase):
         with self.assertRaises(ValueError):scenes.report(self.root,self.root/"leak.json")
         with self.assertRaises(ValueError):scenes.backup(self.root,self.root/"nested")
 
+    def test_export_containment_checks_existing_directory_identity(self):
+        # Direct/nested outputs and a backup targeting the ledger itself are
+        # refused before any write; a sibling with a similar name is allowed.
+        before=scenes.status(self.root)
+        for parent in (self.root,self.root/"events",self.root/"anchors"):
+            with self.subTest(parent=parent):
+                with self.assertRaisesRegex(ValueError,"outside"):
+                    scenes.report(self.root,parent/"leak.json")
+                with self.assertRaisesRegex(ValueError,"outside"):
+                    scenes.backup(self.root,parent/"nested")
+                self.assertFalse((parent/"leak.json").exists())
+                self.assertFalse((parent/"nested").exists())
+        with self.assertRaisesRegex(ValueError,"outside"):
+            scenes.backup(self.root,self.root)
+        sibling=self.base/"ledger-sibling"
+        sibling.mkdir()
+        scenes.report(self.root,sibling/"report.json")
+        scenes.backup(self.root,sibling/"backup")
+        self.assertEqual(scenes.status(self.root),before)
+        self.assertEqual(scenes.status(sibling/"backup"),before)
+
+    @unittest.skipUnless(sys.platform=="win32","Windows short-name alias fixture")
+    def test_windows_short_path_alias_refusal(self):
+        import ctypes
+        # 8.3 aliases are volume-dependent; record absence rather than
+        # fabricate one. The cross-platform test above always runs.
+        long_root=self.base/"Long Scene Ledger Directory"
+        scenes.init(long_root,"Alias","Coast","Film",["Approach"])
+        buf=ctypes.create_unicode_buffer(32768)
+        short_path=ctypes.windll.kernel32.GetShortPathNameW
+        short_path.argtypes=(ctypes.c_wchar_p,ctypes.POINTER(ctypes.c_wchar),ctypes.c_uint32)
+        short_path.restype=ctypes.c_uint32
+        n=short_path(str(long_root),buf,len(buf))
+        if not 0<n<len(buf) or Path(buf.value).name==long_root.name:
+            self.skipTest("volume did not expose a distinct 8.3 alias")
+        alias=Path(buf.value)
+        self.assertTrue(alias.samefile(long_root))
+        for root,dest in ((alias,long_root),(long_root,alias)):
+            with self.assertRaisesRegex(ValueError,"outside"):
+                scenes.report(root,dest/"leak.json")
+            with self.assertRaisesRegex(ValueError,"outside"):
+                scenes.backup(root,dest/"events"/"nested")
+        self.assertEqual(scenes.status(alias),scenes.status(long_root))
+
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg and ffprobe not installed")
 class ActualSceneTests(unittest.TestCase):
     def test_real_anchor_and_cold_scene_sequence(self):
