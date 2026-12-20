@@ -33,7 +33,12 @@ jobs:
         working-directory: studio
       - run: npm run build
         working-directory: studio
-      - run: npx playwright install --with-deps chromium
-        working-directory: studio
-      - run: node tests/media.browser.mjs
+      # Playwright's bundled Chromium may omit licensed H.264 decoding.
+      # Use the hosted image's preinstalled Google Chrome for this codec gate.
+      # The actual MP4 metadata, playback and release assertions are unchanged.
+      - name: Verify actual H.264 playback in installed Google Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          "$chrome" --version
+          PHIMOTION_CHROMIUM="$chrome" node tests/media.browser.mjs
         working-directory: studio
