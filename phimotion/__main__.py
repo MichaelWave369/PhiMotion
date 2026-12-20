@@ -6,6 +6,7 @@ from .segment import generate, verify
 from .media import media_capabilities, photo_video, verify_video
 from .adapters import discover, prepare_model, benchmark, verify_benchmark
 from .comfy_inventory import comfy_inventory
+from . import guardian
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="PhiMotion local research CLI")
@@ -56,6 +57,26 @@ def main(argv=None):
     benchmark_check=commands.add_parser("verify-benchmark")
     benchmark_check.add_argument("--out",type=Path,required=True)
     benchmark_check.add_argument("--image",type=Path)
+    resources=commands.add_parser("resources")
+    resources.add_argument("--gpu",action="store_true")
+    initialize=commands.add_parser("guardian-init")
+    initialize.add_argument("--root",type=Path,required=True)
+    proposal=commands.add_parser("guardian-prepare")
+    proposal.add_argument("--root",type=Path,required=True)
+    proposal.add_argument("--device",choices=("cpu","cuda"),default="cpu")
+    proposal.add_argument("--seconds",type=int,choices=(3,6),default=3)
+    proposal.add_argument("--seed",type=int,default=369)
+    proposal.add_argument("--width",type=int,default=64)
+    proposal.add_argument("--height",type=int,default=36)
+    proposal.add_argument("--deadline-ms",type=int,default=15000)
+    proposal.add_argument("--vram-mib",type=int)
+    proposal.add_argument("--gpu-uuid")
+    for name in ("guardian-run","guardian-cancel","guardian-status"):
+        action=commands.add_parser(name)
+        action.add_argument("--root",type=Path,required=True)
+        action.add_argument("--job",required=True)
+        if name!="guardian-status":
+            action.add_argument("--approve-sha",required=True)
     a=p.parse_args(argv)
     try:
         if a.command=="capabilities":
@@ -78,6 +99,18 @@ def main(argv=None):
             result=prepare_model(a.model_dir,a.image,a.seconds,a.seed,a.variant,a.model_sha256,a.rights,a.credit)
         elif a.command=="verify-benchmark":
             result=verify_benchmark(a.out,a.image)
+        elif a.command=="resources":
+            result=guardian.witness(a.gpu)
+        elif a.command=="guardian-init":
+            result=guardian.init(a.root)
+        elif a.command=="guardian-prepare":
+            result=guardian.prepare(a.root,Request(a.seconds,a.seed,a.width,a.height),a.deadline_ms,a.device,a.vram_mib,a.gpu_uuid)
+        elif a.command=="guardian-run":
+            result=guardian.run(a.root,a.job,a.approve_sha)
+        elif a.command=="guardian-cancel":
+            result=guardian.request_cancel(a.root,a.job,a.approve_sha)
+        elif a.command=="guardian-status":
+            result=guardian.status(a.root,a.job,check_output=True)
         else:
             result=benchmark(a.out,a.adapter,a.seconds,a.seed,a.repeats,a.image,a.rights,a.credit)
         print(canonical(result).decode("ascii"),end="")

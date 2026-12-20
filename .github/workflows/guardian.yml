@@ -1,0 +1,24 @@
+name: PhiMotion R04 Guardian
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  supervised-guardian:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read available host RAM without initializing a GPU
+        run: python -m phimotion resources
+      - name: Verify actual CPU worker supervision and refusal fixtures
+        run: python -m unittest discover -s tests -p test_guardian.py -v
