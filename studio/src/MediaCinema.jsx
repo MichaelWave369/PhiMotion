@@ -2,9 +2,11 @@ import React,{useEffect,useRef,useState} from 'react';
 import {LocalClipQueue,MAX_CLIP_BYTES,validMp4Prefix} from './cinema.mjs';
 import {fallbackFrame,request,rgbFrame,FALLBACK_FRAMES,FRAME_MS} from './engine.mjs';
 import {transitionStart,transitionSample} from './transitions.mjs';
+import {EffectsRack} from './EffectsRack.jsx';
 
 // Real local MP4 sequence. User intent remains explicit and no provider is invoked.
-export function MediaCinema(){
+export function MediaCinema({syntheticSource,syntheticPlaying}){
+  const [fxEpoch,setFxEpoch]=useState(0);
   const queue=useRef(null);
   if(!queue.current)queue.current=new LocalClipQueue();
   const [view,setView]=useState(()=>queue.current.snapshot());
@@ -36,7 +38,7 @@ export function MediaCinema(){
   function clear(){
     reset();sync();setPending(false);setPlaying(false);setDecodedPlaying(false);setFallback(false);setTransitioning(false);setBlocked(false);
     setStats({completed:0,gaps:0,recovered:0});
-    setNotice('Cinema queue released. Original files unchanged.');
+    setFxEpoch(n=>n+1);setNotice('Cinema queue released. Original files unchanged.');
   }
   async function select(event){
     const file=event.target.files?.[0];event.target.value='';
@@ -191,6 +193,7 @@ export function MediaCinema(){
     <label className="field">Queue local MP4<input type="file" accept=".mp4,video/mp4" disabled={pending||view.items.length===view.capacity} onChange={select}/></label>
     <p role="status" aria-label="Cinema playback status">{notice}</p>
     <div className="fallback-metrics" aria-label="Cinema queue metrics"><span>QUEUE <b>{view.items.length}/{view.capacity}</b></span><span>COMPLETED <b>{stats.completed}</b></span><span>GAPS <b>{stats.gaps}</b></span><span>RESUMED <b>{stats.recovered}</b></span></div>
+    <EffectsRack key={fxEpoch} cinemaSource={()=>fallback?canvas.current:video.current} cinemaPlaying={playing} syntheticSource={syntheticSource} syntheticPlaying={syntheticPlaying}/>
     <ol className="cinema-list">{view.items.map((item,i)=><li key={item.id}>{i===0?'Current: ':'Queued: '}{item.name}</li>)}</ol>
   </section>;
 }

@@ -100,3 +100,7 @@ See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](do
 ### R08 · Adaptive route notebook
 
 Use `python -m phimotion route-preview --help` to compare existing independently verified R03 CPU benchmark receipts. Optional shorter duration is explicit, scene proposals remain exact, and unqualified model routes stay blocked. Open the resulting local JSON in Studio to review the recommendation and fixed baseline. See [R08 evidence and reproducibility](docs/R08_ROUTING.md).
+
+### R09 · Visual effects and audio reactivity
+
+Enable the Visual Effects Rack under Continuous cinema, select the cinema or synthetic monitor, and adjust mirror symmetry, color, liquid feedback and audio reactivity. Automatic WebGL2 rendering falls back to Canvas 2D. Choose and play a local audio file to drive the effect, or leave audio off. See [R09 controls and evidence](docs/R09_EFFECTS.md).

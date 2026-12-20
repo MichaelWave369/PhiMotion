@@ -85,3 +85,8 @@ jobs:
           chrome="$(command -v google-chrome)"
           PHIMOTION_CHROMIUM="$chrome" node tests/route.browser.mjs
         working-directory: studio
+      - name: Verify R09 effects, real audio and clip/fallback sources in Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          PHIMOTION_CHROMIUM="$chrome" node tests/fx.browser.mjs --media
+        working-directory: studio
