@@ -1,0 +1,39 @@
+# Phase II · First Real Motion — P01 native model preflight (no generation)
+
+The R00–R10 CPU/procedural baseline is merged and verified at `19ed44896433bcd221b3f055cfb9223b584087f4`. This rung prepares a single image-conditioning candidate in the existing portable ComfyUI installation. It does not launch a server, install dependencies, download weights, accept model terms, initialize a device, submit a prompt, or modify the installed application. The R04 GPU physical-resource admission blocker remains intact.
+
+## WaveLab evidence (2026-12-20 UTC, read-only)
+
+- ComfyUI 0.15.1, portable embedded Torch 2.10.0+cu130, Transformers 5.2.0, SafeTensors 0.7.0, Pillow 12.1.1, NumPy 2.4.2. Runtime metadata only; no imports or device initialization.
+- Existing source contains native ImageOnlyCheckpointLoader, SVD_img2vid_Conditioning and VideoLinearCFGGuidance. Built-in model loader/sampler/decode and local isolation-related CLI source objects were inspected and fingerprinted. The seven source pins in `svd_native.py` are a **source slice**, not a complete dependency/executable custody proof.
+- Default model categories were checked (including nested regular model files), along with top-level Downloads and specifically named model containers/cache candidates. No complete video-generation checkpoint found. The existing Wan 2.1 VAE in Downloads is 253,815,318 bytes; an older Wan2.1 T2V 1.3B partial download is 1,508,642,490 bytes. Neither was touched or promoted. T2V is not native still-image conditioning; the VAE alone cannot generate video. Search scope is not the entire disk.
+- RTX 5070: NVIDIA reported 12,227 MiB total, 10,773 MiB free, 1,171 MiB used, 32°C. Native Windows GlobalMemoryStatusEx separately reported 33,776,513,024 bytes total and 19,264,049,152 bytes available. D: free 881,993,789,440 bytes. These are separate observations, not simultaneous custody, worker resource limits or evidence of memory residency.
+- FFmpeg and ffprobe are installed. No ComfyUI process started by the inspection. No existing app, model, profile, firewall or driver changed.
+
+## Candidate selection
+
+**Stable Video Diffusion XT** is a limited first still-image motion proof: the official [publisher file](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt/blob/main/svd_xt.safetensors) describes a 9,559,625,980-byte single checkpoint; [the raw publisher pointer](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt/raw/main/svd_xt.safetensors) pins SHA-256 `b2652c23d64a1da5f14d55011b9b6dce55f2e72e395719f1cd1f8a079b00a451`. The [native ComfyUI video example](https://comfyanonymous.github.io/ComfyUI_examples/video/) supports the 25-frame SVD checkpoint. No separate downloaded text encoder is required for this graph. The model does not accept a text prompt; the initial experiment specifically tests photo conditioning, not sequential prompt following. It is not an open-source model license; review [the publisher's Community License](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt/blob/main/LICENSE.md) before any acquisition or use. PhiMotion source remains independently licensed. No weight redistribution.
+
+Less-download alternative: the official [SVD 1.1 XT file listing](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt-1-1/tree/main) lists a 4.78 GB checkpoint but [requires account access and model terms review](https://huggingface.co/stabilityai/stable-video-diffusion-img2vid-xt-1-1). Its official file digest was not independently accessible during this preflight; it is deliberately not supported by this pinned path. Never substitute an unofficial mirror to avoid access or license terms.
+
+For later prompt-driven research, [Wan2.1 upstream](https://github.com/Wan-Video/Wan2.1) documents its smaller 1.3B text-to-video checkpoint separately from direct image-to-video variants; VACE 1.3B reference-to-video differs from exact first-frame I2V. [Wan2.2 TI2V-5B](https://github.com/Wan-Video/Wan2.2) supports both images and prompts, but upstream's published single-GPU 720p recipe calls for at least 24 GB. [LTX-Video's 2B variants](https://huggingface.co/Lightricks/LTX-Video) are useful later candidates but require compatibility and separate component/weight/terms review. None is admitted based on marketing specifications or filename.
+
+## Read-only entry point
+
+```powershell
+python -m phimotion svd-native-preflight --portable-dir "D:\ComfyUI\ComfyUI_windows_portable"
+# After separately authorized acquisition, specify the exact local file and explicitly request the full sequential read:
+python -m phimotion svd-native-preflight --portable-dir "D:\ComfyUI\ComfyUI_windows_portable" --checkpoint "PATH\svd_xt.safetensors" --fingerprint --image "PATH\public-fixture.png" --rights owned --credit "synthetic test image"
+```
+
+This uses the R03 native metadata inventory, validates source slice hashes and expected native nodes, detects extra path configuration/drift, and checks the exact filename and publisher byte count before any full hash. Without an explicit `--fingerprint`, a same-size file is only a size candidate. An explicit full read checks SafeTensors header/offsets and the publisher SHA-256. No pickle, arbitrary path traversal or external access. A valid image with explicit source provenance gets an exact image digest and an ordinary nested seven-node **graph proposal**, not an executable API request. A changed source or wrong/missing model does not grant permission. The fixed canary is experimental 512×288, 25 native frames, conditioning 6 fps, motion bucket 127, 12 steps, seed 369, no augmentation. Resolution and step count are exploratory resource-minimizing settings, not model quality certification. No exact 3/6-second output asserted yet. Preserve all actual generated PNGs; timing normalization or trimming is separate review.
+
+## Activation gates (next operation)
+
+1. Human selects candidate, reviews applicable terms and explicitly authorizes any download and a new isolated destination. Do not install/move or overwrite existing models. Verify provider hash, file size and header; preserve exact originals.
+2. Independently qualify private isolated runtime using existing dependencies, explicit local directories/loopback, owned process only, no custom or partner/API nodes, no production port or profiles. Source exposes `--disable-all-custom-nodes`, `--disable-api-nodes`, `--cpu`, `--lowvram`, `--reserve-vram`, separate input/output/temp/user directories and loopback listen. Source presence is not a runtime test, and flags do not enforce egress or physical VRAM. No administrator, firewall or system-wide changes. No GPU launch until independently trustworthy enforcement; CPU canary is separately scoped and may be too slow or memory-heavy. Hardware observations do not waive admission.
+3. Freeze full runtime identity, exact source, one job, seed, settings, time and resource budgets; qualify cancellation, ownership, isolation and recovery before a separately approved first generation. Retain failed outputs, actual native frame count, content hashes, motor/subject continuity review, real timing and RAM/VRAM observations, and encode/playback receipts. No invented throughput or production claims.
+
+P01 is successful if the checkpoint/graph/source state is faithfully classified, no inference occurs, source drift and wrong weights are refused, and the activation requirements remain visible. **Actual photo-to-video remains BLOCKED** pending model acquisition and runtime/admission qualification.
+
+The candidate's 25-frame output is deliberately a native evidence sequence. A future 3-second playback derivative can select the first 18 frames at 6 FPS with the seven remaining original frames preserved; that export and its exact timing/lineage are separate tests, not automatic behavior of P01.
