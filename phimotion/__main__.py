@@ -8,7 +8,7 @@ from .adapters import discover, prepare_model, benchmark, verify_benchmark
 from .comfy_inventory import comfy_inventory
 from . import guardian
 from .transitions import generate_motion, verify_motion
-from . import scenes
+from . import scenes, routing
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="PhiMotion local research CLI")
@@ -116,6 +116,15 @@ def main(argv=None):
         scene_output.add_argument("--root",type=Path,required=True)
         scene_output.add_argument("--out",type=Path,required=True)
         if name=="scene-report":scene_output.add_argument("--include-preview",action="store_true")
+    route=commands.add_parser("route-preview")
+    route.add_argument("--intent",choices=("synthetic","photo","model"),required=True)
+    route.add_argument("--seconds",type=int,choices=(3,6),required=True)
+    route.add_argument("--deadline-ms",type=int,required=True)
+    route.add_argument("--payload-budget-bytes",type=int,required=True)
+    route.add_argument("--benchmark",type=Path,action="append",default=[])
+    route.add_argument("--image",type=Path)
+    route.add_argument("--allow-shorter",action="store_true")
+    route.add_argument("--scene-root",type=Path)
     a=p.parse_args(argv)
     try:
         if a.command=="capabilities":
@@ -156,6 +165,9 @@ def main(argv=None):
             result=generate_motion([a.clip],a.out,"linear-2x")
         elif a.command=="verify-motion":
             result=verify_motion(a.out,a.source)
+        elif a.command=="route-preview":
+            result=routing.preview(a.intent,a.seconds,a.deadline_ms,a.payload_budget_bytes,
+                                   a.benchmark,a.image,a.allow_shorter,a.scene_root)
         elif a.command=="scene-init":
             result=scenes.init(a.root,a.title,a.intent,a.style,a.beat)
         elif a.command=="scene-next":
