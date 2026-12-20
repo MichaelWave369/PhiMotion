@@ -24,3 +24,6 @@ jobs:
       - run: python -m phimotion generate --out runs/two --seconds 3 --seed 369
       - run: python -m phimotion verify --out runs/two
       - run: python -c "from pathlib import Path; a=Path('runs/one'); b=Path('runs/two'); assert all(p.read_bytes()==(b/p.name).read_bytes() for p in a.iterdir())"
+      - run: python -m phimotion discover-models
+      - run: python -m phimotion benchmark --adapter mock-rgb-v1 --out runs/adapter-bench --seconds 3 --repeats 2
+      - run: python -m phimotion verify-benchmark --out runs/adapter-bench

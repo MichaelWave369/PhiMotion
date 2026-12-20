@@ -1,6 +1,6 @@
 # ΦMotion · Infinite Cinema
 
-Local-first continuous video research. R00 is a CPU-only synthetic frame producer; R01 adds Studio playback; R02 adds local procedural MP4 export. No AI video generation or continuously running rendering service yet.
+Local-first continuous video research. R00 is a CPU-only synthetic frame producer; R01 adds Studio playback; R02 adds local procedural MP4 export; R03 adds explicit local video-model discovery and CPU adapter benchmarks. No AI video generation or continuously running rendering service yet.
 
 ## First light (R00)
 Requires Python 3.10+; no packages, model files, API keys, internet, FFmpeg or GPU required. Run from the repository root:
@@ -48,6 +48,18 @@ Use a new output directory under an existing parent. In Studio, select the
 resulting `clip.mp4` in **Photo export preview**. This is a separate
 local-file preview, not automatic dispatch or a verified receipt.
 See [R02 media contract](docs/R02_MEDIA.md) for limitations.
+
+## R03 · Local model inventory
+```sh
+python -m phimotion discover-models
+python -m phimotion benchmark --adapter mock-rgb-v1 --out runs/bench --seconds 3
+python -m phimotion verify-benchmark --out runs/bench
+```
+An explicitly selected existing Diffusers SVD model directory can be
+inspected and optionally fingerprinted. No model is loaded or dispatched;
+model proposals remain blocked pending admission. See
+[R03 adapter contract](docs/R03_ADAPTERS.md) for the exact worker handoff
+and measured baseline evidence.
 
 ## Design
 See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](docs/CONTRACT.md). Model download, network inference and execution authority are not exposed at this rung. MIT code license; future model and source-media rights are independent.
