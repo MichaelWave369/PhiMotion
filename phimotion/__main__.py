@@ -8,7 +8,7 @@ from .adapters import discover, prepare_model, benchmark, verify_benchmark
 from .comfy_inventory import comfy_inventory
 from . import guardian
 from .transitions import generate_motion, verify_motion
-from . import scenes, routing, handoff
+from . import scenes, routing, handoff, svd_native
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="PhiMotion local research CLI")
@@ -148,6 +148,14 @@ def main(argv=None):
         h.add_argument("--root",type=Path,required=True)
         h.add_argument("--offer-id",required=True)
         if name=="handoff-run":h.add_argument("--approve-sha",required=True)
+    svd=commands.add_parser("svd-native-preflight",help="Read-only native SVD-XT proposal; no inference")
+    svd.add_argument("--portable-dir",type=Path,required=True)
+    svd.add_argument("--checkpoint",type=Path)
+    svd.add_argument("--fingerprint",action="store_true")
+    svd.add_argument("--image",type=Path)
+    svd.add_argument("--rights",choices=("owned","licensed","public-domain"))
+    svd.add_argument("--credit")
+    svd.add_argument("--seed",type=int,default=369)
     a=p.parse_args(argv)
     try:
         if a.command=="capabilities":
@@ -188,6 +196,8 @@ def main(argv=None):
             result=generate_motion([a.clip],a.out,"linear-2x")
         elif a.command=="verify-motion":
             result=verify_motion(a.out,a.source)
+        elif a.command=="svd-native-preflight":
+            result=svd_native.preflight(a.portable_dir,a.checkpoint,a.fingerprint,a.image,a.rights,a.credit,a.seed)
         elif a.command=="ecosystem-capabilities":
             result=handoff.ecosystem()
         elif a.command=="handoff-init":

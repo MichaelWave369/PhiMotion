@@ -108,3 +108,7 @@ Enable the Visual Effects Rack under Continuous cinema, select the cinema or syn
 ### R10 · Ecosystem desk / portable peer review
 
 See [R10 integration and closure](docs/R10_ECOSYSTEM.md) for a bounded offline synthetic handoff, separate Guardian approval, independent output review, and manual local media interchange. No remote participant is connected; actual AI-video generation and distributed execution remain qualification gates.
+
+### Phase II · First Real Motion (P01)
+
+See [native SVD-XT readiness and field evidence](docs/PHASE_II_FIRST_MOTION.md). Use the read-only `svd-native-preflight` command to check the exact official checkpoint candidate, existing portable ComfyUI source slice and an optional local image graph proposal. No inference, download, model install or dispatch authority is introduced.
