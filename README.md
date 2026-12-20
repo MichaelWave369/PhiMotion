@@ -63,5 +63,12 @@ model proposals remain blocked pending admission. See
 [R03 adapter contract](docs/R03_ADAPTERS.md) for the exact worker handoff
 and measured baseline evidence.
 
+## R04 · Resource guardian
+Prepare a bounded synthetic CPU mission and approve its exact digest;
+the local supervisor admits one worker, verifies output, preserves
+receipts and can cancel or expire the job. NVIDIA observations, when
+available, do not grant GPU authority. See the
+[R04 guardian contract](docs/R04_GUARDIAN.md) for CLI and recovery limits.
+
 ## Design
 See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](docs/CONTRACT.md). Model download, network inference and execution authority are not exposed at this rung. MIT code license; future model and source-media rights are independent.
