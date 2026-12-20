@@ -54,7 +54,7 @@ function Studio(){
   function pause(){playback.current.pause(performance.now());setNotice('Paused. Your queued segments are retained.');sync();}
   const occupied=Number(!!view.current)+view.queued.length;
   return <main>
-    <header><div><span className="eyebrow">PHI369 LABS · OPERATION INFINITE CINEMA</span><h1>ΦMotion <small>Studio</small></h1><p>Generate a rhythm of frames. Keep the next scene ready.</p></div><span className="badge">R08 · ADAPTIVE ROUTING · LOCAL ONLY</span></header>
+    <header><div><span className="eyebrow">PHI369 LABS · OPERATION INFINITE CINEMA</span><h1>ΦMotion <small>Studio</small></h1><p>Generate a rhythm of frames. Keep the next scene ready.</p></div><span className="badge">R09 · VISUAL EFFECTS · LOCAL ONLY</span></header>
     <section className="grid">
       <article className="panel screen"><div className="sectionHead"><h2>Preview monitor</h2><span className={'state '+(view.fallbackActive&&view.state==='playing'?'fallback':view.state)}>{view.fallbackActive && view.state==='playing'?'FALLBACK':view.state.toUpperCase()}</span></div>
         <div className="monitor"><canvas ref={canvas} width="64" height="36" aria-label="Synthetic RGB frame preview"/>{!view.current&&<div className="overlay">NO SEGMENT · ADD A LOCAL SYNTHETIC CLIP</div>}</div>
@@ -75,7 +75,7 @@ function Studio(){
         <button disabled={!view.current} onClick={()=>{playback.current.clear();setInputError('');setNotice('Buffer cleared. No files were changed.');sync();}}>Clear in-memory buffer</button>
       </aside>
     </section>
-    <MediaCinema/>
+    <MediaCinema syntheticSource={canvas} syntheticPlaying={view.state==="playing"}/>
     <SceneNotebook/>
     <RouteNotebook/>
     <MediaPreview/>
