@@ -70,5 +70,13 @@ receipts and can cancel or expire the job. NVIDIA observations, when
 available, do not grant GPU authority. See the
 [R04 guardian contract](docs/R04_GUARDIAN.md) for CLI and recovery limits.
 
+## R05 · Continuous cinema
+Studio now offers an opt-in procedural fallback in the synthetic monitor
+and a separate three-slot **Continuous cinema** queue for real local MP4s.
+One Play advances through the chosen clips; the last-frame lighting
+wave fills gaps while waiting, and a newly queued clip resumes
+automatically. See [R05 playback contract](docs/R05_CONTINUOUS.md).
+No AI video inference or model dispatch.
+
 ## Design
 See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](docs/CONTRACT.md). Model download, network inference and execution authority are not exposed at this rung. MIT code license; future model and source-media rights are independent.

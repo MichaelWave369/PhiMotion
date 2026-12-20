@@ -44,3 +44,8 @@ jobs:
           "$chrome" --version
           PHIMOTION_CHROMIUM="$chrome" node tests/media.browser.mjs
         working-directory: studio
+      - name: Verify continuous cinema with real local H.264 clips
+        run: |
+          chrome="$(command -v google-chrome)"
+          PHIMOTION_CHROMIUM="$chrome" node tests/cinema.browser.mjs
+        working-directory: studio
