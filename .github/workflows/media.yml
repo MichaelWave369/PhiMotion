@@ -73,3 +73,15 @@ jobs:
           chrome="$(command -v google-chrome)"
           PHIMOTION_CHROMIUM="$chrome" node tests/scene.browser.mjs
         working-directory: studio
+      - name: Compare adaptive routing with fixed measured CPU baseline
+        run: python -m scripts.r08_route_fixture
+      - name: Verify portable actual route preview
+        run: |
+          python -m phimotion route-preview --intent synthetic --seconds 6 --allow-shorter --deadline-ms 60000 --payload-budget-bytes 300000 --benchmark runs/r08-routing/synthetic-cal-3 --benchmark runs/r08-routing/synthetic-cal-6 > runs/r08-route.json
+          cd studio
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; import {verifyRouteReport} from './src/routeReport.mjs'; const b=await verifyRouteReport(readFileSync('../runs/r08-route.json','utf8')); if(b.adaptive.selected?.seconds!==3 || b.fixed.selected!==null) throw Error('Unexpected route');"
+      - name: Verify R08 route notebook in Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          PHIMOTION_CHROMIUM="$chrome" node tests/route.browser.mjs
+        working-directory: studio

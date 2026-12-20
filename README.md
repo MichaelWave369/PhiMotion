@@ -96,3 +96,7 @@ uploads. See [R07 scene memory contract](docs/R07_SCENES.md).
 
 ## Design
 See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](docs/CONTRACT.md). Model download, network inference and execution authority are not exposed at this rung. MIT code license; future model and source-media rights are independent.
+
+### R08 · Adaptive route notebook
+
+Use `python -m phimotion route-preview --help` to compare existing independently verified R03 CPU benchmark receipts. Optional shorter duration is explicit, scene proposals remain exact, and unqualified model routes stay blocked. Open the resulting local JSON in Studio to review the recommendation and fixed baseline. See [R08 evidence and reproducibility](docs/R08_ROUTING.md).
