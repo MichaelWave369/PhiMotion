@@ -13,3 +13,4 @@
 .media-cinema input[type=file]{max-width:100%;min-width:0}
 .cinema-list{font-size:13px;color:#c0cce6;overflow-wrap:anywhere;padding-left:20px}
 .transition-options{display:flex;gap:12px;flex-wrap:wrap}.transition-options .field{flex:1 1 160px;min-width:0}.transition-options select{max-width:100%;min-width:0}.cinema-monitor canvas{transform-origin:center}
+.scene-notebook{margin-top:18px}.scene-notebook .sectionHead{gap:12px;flex-wrap:wrap}.scene-notebook input[type=file]{max-width:100%;min-width:0}.scene-report h3{font-size:16px}.scene-report .digest{font-size:11px;overflow-wrap:anywhere}.scene-report ol{padding-left:22px;line-height:1.8;overflow-wrap:anywhere}.scene-report canvas{display:block;width:min(100%,320px);aspect-ratio:16/9;image-rendering:pixelated;border-radius:8px}.scene-report pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#090b18;padding:12px;border-radius:8px;color:#cdd9f0}

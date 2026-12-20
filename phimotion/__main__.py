@@ -8,6 +8,7 @@ from .adapters import discover, prepare_model, benchmark, verify_benchmark
 from .comfy_inventory import comfy_inventory
 from . import guardian
 from .transitions import generate_motion, verify_motion
+from . import scenes
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="PhiMotion local research CLI")
@@ -90,6 +91,31 @@ def main(argv=None):
     motion_check=commands.add_parser("verify-motion")
     motion_check.add_argument("--out",type=Path,required=True)
     motion_check.add_argument("--source",type=Path,action="append",required=True)
+    project=commands.add_parser("scene-init")
+    project.add_argument("--root",type=Path,required=True)
+    project.add_argument("--title",required=True)
+    project.add_argument("--intent",required=True)
+    project.add_argument("--style",required=True)
+    project.add_argument("--beat",action="append",required=True)
+    scene_next=commands.add_parser("scene-next")
+    scene_next.add_argument("--root",type=Path,required=True)
+    scene_next.add_argument("--seconds",type=int,choices=(3,6),default=3)
+    scene_record=commands.add_parser("scene-record")
+    scene_record.add_argument("--root",type=Path,required=True)
+    scene_record.add_argument("--plan-sha",required=True)
+    scene_record.add_argument("--clip",type=Path,required=True)
+    scene_record.add_argument("--source",type=Path,action="append",default=[])
+    scene_abandon=commands.add_parser("scene-abandon")
+    scene_abandon.add_argument("--root",type=Path,required=True)
+    scene_abandon.add_argument("--plan-sha",required=True)
+    scene_abandon.add_argument("--reason",required=True)
+    scene_status=commands.add_parser("scene-status")
+    scene_status.add_argument("--root",type=Path,required=True)
+    for name in ("scene-report","scene-backup"):
+        scene_output=commands.add_parser(name)
+        scene_output.add_argument("--root",type=Path,required=True)
+        scene_output.add_argument("--out",type=Path,required=True)
+        if name=="scene-report":scene_output.add_argument("--include-preview",action="store_true")
     a=p.parse_args(argv)
     try:
         if a.command=="capabilities":
@@ -130,6 +156,20 @@ def main(argv=None):
             result=generate_motion([a.clip],a.out,"linear-2x")
         elif a.command=="verify-motion":
             result=verify_motion(a.out,a.source)
+        elif a.command=="scene-init":
+            result=scenes.init(a.root,a.title,a.intent,a.style,a.beat)
+        elif a.command=="scene-next":
+            result=scenes.next_scene(a.root,a.seconds)
+        elif a.command=="scene-record":
+            result=scenes.record_scene(a.root,a.plan_sha,a.clip,a.source)
+        elif a.command=="scene-abandon":
+            result=scenes.abandon(a.root,a.plan_sha,a.reason)
+        elif a.command=="scene-status":
+            result=scenes.status(a.root)
+        elif a.command=="scene-report":
+            result=scenes.report(a.root,a.out,a.include_preview)
+        elif a.command=="scene-backup":
+            result=scenes.backup(a.root,a.out)
         else:
             result=benchmark(a.out,a.adapter,a.seconds,a.seed,a.repeats,a.image,a.rights,a.credit)
         print(canonical(result).decode("ascii"),end="")
