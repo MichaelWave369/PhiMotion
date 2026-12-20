@@ -38,7 +38,7 @@ try {
     await page.getByRole('button',{name:'Play',exact:true}).click();
     await page.waitForTimeout(1100);
     const moving=await canvas.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,1,1).data));
-    console.log("moving witness",await page.locator(".state").innerText(),await page.locator(".metrics").innerText(),moving,errors);assert.notDeepEqual(moving,[113,1,0,255]);
+    console.log("moving witness",await page.locator(".screen .state").innerText(),await page.locator(".metrics").innerText(),moving,errors);assert.notDeepEqual(moving,[113,1,0,255]);
     await page.getByRole('button',{name:'Pause',exact:true}).click();
     const held=await canvas.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,1,1).data));
     await page.waitForTimeout(2100);
@@ -47,14 +47,14 @@ try {
     await page.waitForTimeout(2500);
     assert.match(await page.locator('.slot.active').innerText(),/Segment 2/);
     await page.waitForTimeout(8000);
-    assert.equal(await page.locator('.state').innerText(),'HELD');
+    assert.equal(await page.locator('.screen .state').innerText(),'HELD');
     assert.match(await page.locator('.screen [role=status]').innerText(),/Buffer exhausted/);
     await page.getByRole('button',{name:'Enqueue synthetic segment'}).click();
-    assert.equal(await page.locator('.state').innerText(),'PAUSED');
+    assert.equal(await page.locator('.screen .state').innerText(),'PAUSED');
     await page.getByLabel('Loop last segment').check();
     await page.getByRole('button',{name:'Play',exact:true}).click();
     await page.waitForTimeout(7000);
-    assert.equal(await page.locator('.state').innerText(),'PLAYING');
+    assert.equal(await page.locator('.screen .state').innerText(),'PLAYING');
     await page.getByRole('button',{name:'Pause',exact:true}).click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
