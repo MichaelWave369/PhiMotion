@@ -108,3 +108,48 @@ R04 must supply independently trustworthy memory/resource witnesses,
 deadline/cancellation, owned execution and recovery before any inference.
 Do not install or download weights automatically. Do not infer that
 Ollama language-model tags are image-to-video pipelines.
+
+## WaveLab existing runtime: ComfyUI portable
+The scoped, non-admin read-only field inventory found an existing portable
+ComfyUI installation, version source declaring 0.15.1. The embedded Python
+distribution metadata included Torch 2.10.0+cu130, Transformers 5.2.0,
+SafeTensors 0.7.0 and Pillow 12.1.1. No Diffusers metadata was observed in
+that embedded environment. The ordinary system Python had Pillow only
+among those checked. This is metadata, not successful package import,
+CUDA availability or device residency. FFmpeg and ffprobe were found on
+PATH. The source files include the native SVD, Wan and Hunyuan video
+node classes; selected file fingerprints observed on WaveLab:
+
+- version source: `9f83643d25a6a969d2fcaa3e9cedc6715b7cdf3d4b6fad180cadde4636ebeb4d`
+- video model nodes: `a033eb35de6450ae56ba333f2808ce1e9f083b8ad3e13e70044836afd3a39d87`
+- Wan nodes: `b791dac9024ae04b174f7286141639d9d2e113fd694a32cc42beb0e7f6d3f5c4`
+- Hunyuan nodes: `118e50c59f5ef168dec2f3b8b61d4022360c4e6c0afa4013334fd47abc59df3a`
+
+The inspected default model folders contained two large files whose names
+indicate the JuggernautXL and Flux image-model families; no video-specific
+weight filename, nested directory or extra model-path configuration was
+observed in those inspected folders. No full weight bytes were read.
+This is not an exhaustive machine inventory or verification of the
+checkpoint architecture. No installation, runtime launch, network request,
+GPU initialization, inference or PC mutation occurred.
+
+```sh
+python -m phimotion discover-comfy --portable-dir /path/to/ComfyUI_windows_portable
+```
+The optional discovery adapter parses only the fixed version and known
+native source files with Python AST (no code execution), inventories
+embedded distribution metadata and file names/sizes in selected default
+model categories. A filename hint is **not** a valid video model, and
+source classes are not proven executable nodes. Extra paths, nested
+folders and custom nodes are deliberately left uninspected. The
+inventory is local and may contain model filenames; do not publish it
+without review. The implementation has fixture tests for no import,
+unknown version refusal and explicit video-name-hint classification.
+R04 should prioritize the existing ComfyUI runtime and a separately
+approved, compatible local video checkpoint rather than a second stack.
+ComfyUI job submission, graph execution, output attribution and
+GPU resource enforcement remain unqualified.
+
+Final amended R03 tree: 39 Python tests passed (16 R03, 23 inherited),
+10 JS tests and bundle unchanged. The portable discovery CLI was also
+exercised against an inert synthetic source tree without importing it.

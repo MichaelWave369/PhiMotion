@@ -55,6 +55,8 @@ python -m phimotion discover-models
 python -m phimotion benchmark --adapter mock-rgb-v1 --out runs/bench --seconds 3
 python -m phimotion verify-benchmark --out runs/bench
 ```
+An existing ComfyUI portable installation can also be inspected with
+`python -m phimotion discover-comfy --portable-dir PATH`.
 An explicitly selected existing Diffusers SVD model directory can be
 inspected and optionally fingerprinted. No model is loaded or dispatched;
 model proposals remain blocked pending admission. See

@@ -5,6 +5,7 @@ from .core import Request, canonical, capabilities
 from .segment import generate, verify
 from .media import media_capabilities, photo_video, verify_video
 from .adapters import discover, prepare_model, benchmark, verify_benchmark
+from .comfy_inventory import comfy_inventory
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="PhiMotion local research CLI")
@@ -32,6 +33,8 @@ def main(argv=None):
     inventory.add_argument("--model-dir",type=Path)
     inventory.add_argument("--variant",choices=("fp16","default"),default="fp16")
     inventory.add_argument("--fingerprint",action="store_true")
+    comfy=commands.add_parser("discover-comfy")
+    comfy.add_argument("--portable-dir",type=Path,required=True)
     plan=commands.add_parser("prepare-model")
     plan.add_argument("--model-dir",type=Path,required=True)
     plan.add_argument("--model-sha256",required=True)
@@ -69,6 +72,8 @@ def main(argv=None):
             result=verify_video(a.out,a.image)
         elif a.command=="discover-models":
             result=discover(a.model_dir,a.variant,a.fingerprint)
+        elif a.command=="discover-comfy":
+            result=comfy_inventory(a.portable_dir)
         elif a.command=="prepare-model":
             result=prepare_model(a.model_dir,a.image,a.seconds,a.seed,a.variant,a.model_sha256,a.rights,a.credit)
         elif a.command=="verify-benchmark":
@@ -77,7 +82,7 @@ def main(argv=None):
             result=benchmark(a.out,a.adapter,a.seconds,a.seed,a.repeats,a.image,a.rights,a.credit)
         print(canonical(result).decode("ascii"),end="")
         return 0
-    except (ValueError,OSError,TypeError,KeyError) as e:
+    except (ValueError,OSError,TypeError,KeyError,SyntaxError) as e:
         print("REFUSED:",str(e),file=sys.stderr)
         return 2
 

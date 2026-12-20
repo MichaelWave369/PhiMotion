@@ -172,6 +172,8 @@ def discover(directory=None, variant="fp16", fingerprint=False):
             "adapters": [
                 {"id": "mock-rgb-v1", "state": "BUILTIN_CPU_SYNTHETIC"},
                 {"id": "photo-zoom-ffmpeg-v1", "state": "LOCAL_PROCEDURAL_R02"},
+                {"id": "comfyui-portable-local-v1", "state": "DISCOVERY_ONLY",
+                 "model_inference": False, "dispatch": "BLOCKED_R04_ADMISSION"},
                 {"id": "diffusers-svd-local-v1", "state": "DISCOVERY_ONLY",
                  "model_inference": False, "dispatch": "BLOCKED_R04_ADMISSION"}],
             "candidate": candidate}
