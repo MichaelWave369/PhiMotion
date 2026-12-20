@@ -40,17 +40,33 @@ try{
     await cinema.getByLabel('Cinema transition',{exact:true}).selectOption(style);
     await cinema.getByLabel('Transition duration').selectOption('1000');
     await add(short,'short.mp4');await add(long,'long.mp4');
-    await cinema.getByRole('button',{name:'Play cinema',exact:true}).click();
-    await page.waitForFunction(()=>{const v=document.querySelector('[aria-label="Cinema local video"]');return v&&v.duration===3&&v.currentTime>0.2;});
-    await state.filter({hasText:/^TRANSITION$/}).waitFor({timeout:10000});
-    await page.waitForFunction(()=>{
-      const c=document.querySelector('[aria-label="Cinema procedural fallback"]');
-      const v=document.querySelector('[aria-label="Cinema local video"]');
-      return c&&v&&v.duration===6&&v.currentTime>0&&Number(c.style.opacity)<.95&&Number(c.style.opacity)>.5;
+    // Observe the brief transition before starting playback, then pause in
+    // the same browser frame that proves the original strict alpha window.
+    // Avoid a separate automation round trip or scroll racing the transition.
+    await page.evaluate(()=>{
+      window.r06Sample=null;
+      const start=performance.now();let firstClip=false;
+      const observe=()=>{
+        const v=document.querySelector('[aria-label="Cinema local video"]');
+        const c=document.querySelector('[aria-label="Cinema procedural fallback"]');
+        const state=document.querySelector('[aria-label="Cinema state"]');
+        if(v?.duration===3&&v.currentTime>0.2)firstClip=true;
+        const alpha=Number(c?.style.opacity);
+        if(firstClip&&state?.textContent==='TRANSITION'&&c&&v?.duration===6&&v.currentTime>0&&alpha<.95&&alpha>.5){
+          const pause=[...document.querySelectorAll('button')].find(b=>b.textContent==='Pause cinema'&&!b.disabled);
+          if(pause){window.r06Sample={alpha,transform:c.style.transform,time:v.currentTime};pause.click();return;}
+        }
+        if(performance.now()-start<15000)requestAnimationFrame(observe);
+        else window.r06Sample={timeout:true,firstClip,alpha,state:state?.textContent,time:v?.currentTime};
+      };requestAnimationFrame(observe);
     });
+    await cinema.getByRole('button',{name:'Play cinema',exact:true}).click();
+    await page.waitForFunction(()=>window.r06Sample!==null);
+    const observed=await page.evaluate(()=>window.r06Sample);
+    assert.equal(observed.timeout,undefined,JSON.stringify(observed));
+    assert(observed.alpha<.95&&observed.alpha>.5&&observed.time>0);
     const overlay=cinema.getByLabel('Cinema procedural fallback');
-    if(style==='slide-reveal')assert.match(await overlay.evaluate(c=>c.style.transform),/translateX/);
-    await cinema.getByRole('button',{name:'Pause cinema',exact:true}).click();
+    if(style==='slide-reveal')assert.match(observed.transform,/translateX/);
     await state.filter({hasText:/^PAUSED TRANSITION$/}).waitFor();
     await page.waitForTimeout(100);
     const opacity=await overlay.evaluate(c=>c.style.opacity);
