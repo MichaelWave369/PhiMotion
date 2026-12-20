@@ -1,0 +1,39 @@
+name: PhiMotion R02 Media
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  encode-and-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg in hosted runner only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
+      - run: python -c "from phimotion.media import media_capabilities; c=media_capabilities(); print(c); assert c['state']=='observed'"
+      - run: python -m unittest discover -s tests -v
+      - run: python -m scripts.r02_browser_fixture
+      - run: python -m phimotion photo-video --image runs/r02-browser.png --out runs/r02-cli-six --seconds 6 --rights owned --credit "Synthetic chart"
+      - run: python -m phimotion verify-video --out runs/r02-cli-six --image runs/r02-browser.png
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: studio
+      - run: npm run build
+        working-directory: studio
+      - run: npx playwright install --with-deps chromium
+        working-directory: studio
+      - run: node tests/media.browser.mjs
+        working-directory: studio

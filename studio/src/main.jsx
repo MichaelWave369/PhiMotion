@@ -2,6 +2,7 @@ import React, {useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Playback,FPS} from './engine.mjs';
 import './style.css';
+import {MediaPreview} from './MediaPreview.jsx';
 
 function Studio(){
   const playback=useRef(null);
@@ -50,7 +51,7 @@ function Studio(){
   function pause(){playback.current.pause(performance.now());setNotice('Paused. Your queued segments are retained.');sync();}
   const occupied=Number(!!view.current)+view.queued.length;
   return <main>
-    <header><div><span className="eyebrow">PHI369 LABS · OPERATION INFINITE CINEMA</span><h1>ΦMotion <small>Studio</small></h1><p>Generate a rhythm of frames. Keep the next scene ready.</p></div><span className="badge">R01 · SYNTHETIC CPU · LOCAL ONLY</span></header>
+    <header><div><span className="eyebrow">PHI369 LABS · OPERATION INFINITE CINEMA</span><h1>ΦMotion <small>Studio</small></h1><p>Generate a rhythm of frames. Keep the next scene ready.</p></div><span className="badge">R02 · CPU MEDIA · LOCAL ONLY</span></header>
     <section className="grid">
       <article className="panel screen"><div className="sectionHead"><h2>Preview monitor</h2><span className={'state '+view.state}>{view.state.toUpperCase()}</span></div>
         <div className="monitor"><canvas ref={canvas} width="64" height="36" aria-label="Synthetic RGB frame preview"/>{!view.current&&<div className="overlay">NO SEGMENT · ADD A LOCAL SYNTHETIC CLIP</div>}</div>
@@ -70,6 +71,7 @@ function Studio(){
         <button disabled={!view.current} onClick={()=>{playback.current.clear();setInputError('');setNotice('Buffer cleared. No files were changed.');sync();}}>Clear in-memory buffer</button>
       </aside>
     </section>
+    <MediaPreview/>
     <footer><b>R01 evidence boundary:</b> Actual browser canvas pixels; simulated generation only. Playback follows a monotonic clock and may skip samples if the browser stalls. No hardware qualification, frame interpolation, media encoding, model calls, persistent files or network submission.</footer>
   </main>;
 }

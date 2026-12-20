@@ -1,6 +1,6 @@
 # ΦMotion · Infinite Cinema
 
-Local-first continuous video research. R00 is a CPU-only **synthetic frame producer**, not photo-to-video AI, a video encoder or a continuously running rendering service.
+Local-first continuous video research. R00 is a CPU-only synthetic frame producer; R01 adds Studio playback; R02 adds local procedural MP4 export. No AI video generation or continuously running rendering service yet.
 
 ## First light (R00)
 Requires Python 3.10+; no packages, model files, API keys, internet, FFmpeg or GPU required. Run from the repository root:
@@ -31,6 +31,23 @@ npm run build
 npm run dev
 ```
 Open the local URL Vite prints (loopback only). See [R01 documentation](docs/R01_STUDIO.md) for browser tests and limitations.
+
+## R02 · Photo export
+With an already installed FFmpeg and ffprobe that advertise CPU libx264,
+explicitly choose a local JPEG/PNG you have rights to use. The procedural
+center zoom exports actual 320×180 H.264 MP4 at 12 fps for 3 or 6 seconds.
+It is not AI image-to-video yet. No download, upload or model calls.
+
+```sh
+python -m phimotion media-capabilities
+python -m phimotion photo-video --image my-photo.jpg --out runs/photo-demo --seconds 6 --rights owned --credit "My photograph"
+python -m phimotion verify-video --out runs/photo-demo --image my-photo.jpg
+```
+
+Use a new output directory under an existing parent. In Studio, select the
+resulting `clip.mp4` in **Photo export preview**. This is a separate
+local-file preview, not automatic dispatch or a verified receipt.
+See [R02 media contract](docs/R02_MEDIA.md) for limitations.
 
 ## Design
 See [architecture and ladder](docs/ARCHITECTURE.md) and [capability contract](docs/CONTRACT.md). Model download, network inference and execution authority are not exposed at this rung. MIT code license; future model and source-media rights are independent.

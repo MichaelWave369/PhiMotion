@@ -48,7 +48,7 @@ try {
     assert.match(await page.locator('.slot.active').innerText(),/Segment 2/);
     await page.waitForTimeout(8000);
     assert.equal(await page.locator('.state').innerText(),'HELD');
-    assert.match(await page.getByRole('status').innerText(),/Buffer exhausted/);
+    assert.match(await page.locator('.screen [role=status]').innerText(),/Buffer exhausted/);
     await page.getByRole('button',{name:'Enqueue synthetic segment'}).click();
     assert.equal(await page.locator('.state').innerText(),'PAUSED');
     await page.getByLabel('Loop last segment').check();
