@@ -104,3 +104,7 @@ Use `python -m phimotion route-preview --help` to compare existing independently
 ### R09 · Visual effects and audio reactivity
 
 Enable the Visual Effects Rack under Continuous cinema, select the cinema or synthetic monitor, and adjust mirror symmetry, color, liquid feedback and audio reactivity. Automatic WebGL2 rendering falls back to Canvas 2D. Choose and play a local audio file to drive the effect, or leave audio off. See [R09 controls and evidence](docs/R09_EFFECTS.md).
+
+### R10 · Ecosystem desk / portable peer review
+
+See [R10 integration and closure](docs/R10_ECOSYSTEM.md) for a bounded offline synthetic handoff, separate Guardian approval, independent output review, and manual local media interchange. No remote participant is connected; actual AI-video generation and distributed execution remain qualification gates.

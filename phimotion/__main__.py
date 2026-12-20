@@ -8,7 +8,7 @@ from .adapters import discover, prepare_model, benchmark, verify_benchmark
 from .comfy_inventory import comfy_inventory
 from . import guardian
 from .transitions import generate_motion, verify_motion
-from . import scenes, routing
+from . import scenes, routing, handoff
 
 def main(argv=None):
     p=argparse.ArgumentParser(description="PhiMotion local research CLI")
@@ -125,6 +125,29 @@ def main(argv=None):
     route.add_argument("--image",type=Path)
     route.add_argument("--allow-shorter",action="store_true")
     route.add_argument("--scene-root",type=Path)
+    commands.add_parser("ecosystem-capabilities")
+    hi=commands.add_parser("handoff-init")
+    hi.add_argument("--root",type=Path,required=True)
+    hi.add_argument("--role",choices=("coordinator","peer"),required=True)
+    hi.add_argument("--peer",required=True)
+    ho=commands.add_parser("handoff-offer")
+    ho.add_argument("--root",type=Path,required=True)
+    ho.add_argument("--target-peer",required=True)
+    ho.add_argument("--seconds",type=int,choices=(3,6),default=3)
+    ho.add_argument("--seed",type=int,default=369)
+    ho.add_argument("--deadline-ms",type=int,default=15000)
+    ho.add_argument("--ttl-seconds",type=int,default=120)
+    for name in ("handoff-accept","handoff-review"):
+        h=commands.add_parser(name)
+        h.add_argument("--root",type=Path,required=True)
+        h.add_argument("--packet",type=Path,required=True)
+        h.add_argument("--packet-sha",required=True)
+        if name=="handoff-review":h.add_argument("--output-dir",type=Path)
+    for name in ("handoff-run","handoff-result","handoff-status","handoff-expire","handoff-peer-expire"):
+        h=commands.add_parser(name)
+        h.add_argument("--root",type=Path,required=True)
+        h.add_argument("--offer-id",required=True)
+        if name=="handoff-run":h.add_argument("--approve-sha",required=True)
     a=p.parse_args(argv)
     try:
         if a.command=="capabilities":
@@ -165,6 +188,26 @@ def main(argv=None):
             result=generate_motion([a.clip],a.out,"linear-2x")
         elif a.command=="verify-motion":
             result=verify_motion(a.out,a.source)
+        elif a.command=="ecosystem-capabilities":
+            result=handoff.ecosystem()
+        elif a.command=="handoff-init":
+            result=handoff.init(a.root,a.role,a.peer)
+        elif a.command=="handoff-offer":
+            result=handoff.offer(a.root,a.target_peer,Request(a.seconds,a.seed),a.deadline_ms,a.ttl_seconds)
+        elif a.command=="handoff-accept":
+            result=handoff.accept(a.root,a.packet,a.packet_sha)
+        elif a.command=="handoff-run":
+            result=handoff.run(a.root,a.offer_id,a.approve_sha)
+        elif a.command=="handoff-result":
+            result=handoff.result(a.root,a.offer_id)
+        elif a.command=="handoff-review":
+            result=handoff.review(a.root,a.packet,a.packet_sha,a.output_dir)
+        elif a.command=="handoff-expire":
+            result=handoff.expire(a.root,a.offer_id)
+        elif a.command=="handoff-peer-expire":
+            result=handoff.peer_expire(a.root,a.offer_id)
+        elif a.command=="handoff-status":
+            result=handoff.status(a.root,a.offer_id)
         elif a.command=="route-preview":
             result=routing.preview(a.intent,a.seconds,a.deadline_ms,a.payload_budget_bytes,
                                    a.benchmark,a.image,a.allow_shorter,a.scene_root)

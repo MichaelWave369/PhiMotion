@@ -90,3 +90,12 @@ jobs:
           chrome="$(command -v google-chrome)"
           PHIMOTION_CHROMIUM="$chrome" node tests/fx.browser.mjs --media
         working-directory: studio
+      - name: Verify R10 one-slot peer rehearsal in fresh CLI processes
+        run: python -m scripts.r10_handoff_fixture
+      - name: Generate PhiTrip-compatible synthetic MP4 fixture
+        run: python -m scripts.r10_media_fixture
+      - name: Verify R10 local packet review and compatible MP4 playback
+        run: |
+          chrome="$(command -v google-chrome)"
+          PHIMOTION_CHROMIUM="$chrome" node tests/handoff.browser.mjs --media
+        working-directory: studio

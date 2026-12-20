@@ -179,23 +179,30 @@ def gpu_preview(sample, now_ns, requested_mib=None, gpu_uuid=None):
             "model_loaded":False,"inference_started":False,"residency":"UNQUALIFIED"}
 
 
-def prepare(root, request, deadline_ms=15000, device="cpu", requested_mib=None, gpu_uuid=None):
+def prepare(root, request, deadline_ms=15000, device="cpu", requested_mib=None, gpu_uuid=None, *, lease_expires_unix_ns=None):
     root,identity = workspace(root)
     if type(request) is not Request or device not in ("cpu","cuda"):
         raise ValueError("invalid request or explicit device")
     exact_int(deadline_ms,50,60000)
     if device=="cuda":
+        if lease_expires_unix_ns is not None:raise ValueError("peer lease supports only synthetic CPU")
         sample=witness(gpu=True)
         return gpu_preview(sample,time.monotonic_ns(),requested_mib,gpu_uuid)
     if requested_mib is not None or gpu_uuid is not None:
         raise ValueError("GPU parameters not allowed for CPU lane")
+    now=time.time_ns()
+    expiry=now+600_000_000_000
+    if lease_expires_unix_ns is not None:
+        if type(lease_expires_unix_ns) is not int or not now+deadline_ms*1_000_000<lease_expires_unix_ns<=expiry:
+            raise ValueError("peer lease cannot fit approved execution deadline")
+        expiry=lease_expires_unix_ns
     job = uuid.uuid4().hex
     target = root/"jobs"/job
     target.mkdir(exist_ok=False)
     body = {"schema":SCHEMA,"root_id":identity,"job_id":job,"device":"cpu",
             "request":request.wire(),"deadline_ms":deadline_ms,
             "ram_reservation_bytes":RAM_MIN,"vram_reservation_bytes":0,
-            "authority":"local_exact_digest_required","expires_unix_ns":time.time_ns()+600_000_000_000,
+            "authority":"local_exact_digest_required","expires_unix_ns":expiry,
             "worker":source_identity()}
     write_record(target/"mission.json",body)
     return {"state":"PROPOSED","mission":body,"approval_sha256":digest(canonical(body))}
@@ -323,6 +330,8 @@ def run(root,job,approval):
         raise ValueError("exact mission approval required")
     if time.time_ns() >= b["expires_unix_ns"]:
         raise ValueError("approval expired")
+    if time.time_ns()+b["deadline_ms"]*1_000_000>=b["expires_unix_ns"]:
+        raise ValueError("approval cannot fit approved execution deadline")
     if source_identity()!=b["worker"]:
         raise ValueError("worker identity changed")
     if events(target,approval) or list(target.glob("*.pending")) or (target/"output").exists():
@@ -346,6 +355,8 @@ def run(root,job,approval):
             validate_admission(sample,time.monotonic_ns())
             if time.time_ns() >= b["expires_unix_ns"]:
                 raise ValueError("approval expired")
+            if time.time_ns()+b["deadline_ms"]*1_000_000>=b["expires_unix_ns"]:
+                raise ValueError("approval expired before reservation")
         except ValueError:
             clean_before_reservation=True
             raise
@@ -361,7 +372,7 @@ def run(root,job,approval):
             if cancelled(target,approval):
                 return "CANCELLED"
             now=time.monotonic_ns()
-            if now>=deadline:
+            if now>=deadline or time.time_ns()>=b["expires_unix_ns"]:
                 return "EXPIRED"
             if now-last_ram_check>=250_000_000:
                 last_ram_check=now
